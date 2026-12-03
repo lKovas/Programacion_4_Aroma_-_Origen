@@ -31,6 +31,17 @@ async function cargarArchivo(id, ruta) {
 }
 
 async function iniciarPagina() {
+    if (document.getElementById("perfilFormulario")) {
+        await Promise.all([
+            cargarArchivo("navbar", "views/main/navbar/navbar.html"),
+            cargarArchivo("footer", "views/main/footer/footer.html")
+        ]);
+        document.querySelectorAll("#navbar .nav-link").forEach(enlace => {
+            enlace.classList.remove("active");
+            enlace.removeAttribute("aria-current");
+        });
+        return;
+    }
     await Promise.all([
         cargarArchivo("navbar", "views/main/navbar/navbar.html"),
         cargarArchivo("contenido", "views/main/body/body.html"),

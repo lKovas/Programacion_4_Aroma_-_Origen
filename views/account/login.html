@@ -1,0 +1,18 @@
+{% extends "account/auth_base.html" %}
+{% block titulo %}Iniciar sesión{% endblock %}
+{% block contenido %}
+<p class="text-secondary">Te damos la bienvenida a Aroma y Origen.</p>
+<form method="post" action="{{ url_for('auth.login') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="mb-3">
+        <label for="correo" class="form-label">Correo electrónico</label>
+        <input id="correo" name="correo" type="email" class="form-control" value="{{ correo }}" maxlength="254" autocomplete="email" required>
+    </div>
+    <div class="mb-4">
+        <label for="password" class="form-label">Contraseña</label>
+        <input id="password" name="password" type="password" class="form-control" maxlength="128" autocomplete="current-password" required>
+    </div>
+    <button type="submit" class="btn btn-primary w-100">Iniciar sesión</button>
+</form>
+<p class="mt-4 mb-0">¿Primera visita? <a href="{{ url_for('auth.register') }}">Crear cuenta</a></p>
+{% endblock %}

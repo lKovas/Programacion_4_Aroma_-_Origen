@@ -1,0 +1,7 @@
+{% extends "account/auth_base.html" %}
+{% block titulo %}Acceso administrativo{% endblock %}
+{% block contenido %}
+<p>Tu cuenta tiene permisos de administrador.</p>
+<p class="text-secondary">Esta vista comprueba los permisos. El panel administrativo se implementará posteriormente.</p>
+<a href="{{ url_for('auth.account') }}" class="btn btn-primary">Volver a mi cuenta</a>
+{% endblock %}

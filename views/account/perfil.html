@@ -29,9 +29,15 @@
                 </div>
 
                 <p class="ao-perfil-demo">
-                    Perfil de demostración.<br>
-                    Datos ficticios para fines académicos.
+                    Tus datos personales de Aroma y Origen.
                 </p>
+                {% if g.usuario['rol'] == 'admin' %}
+                <p><a href="{{ url_for('auth.admin') }}">Área administrativa</a></p>
+                {% endif %}
+                <form method="post" action="{{ url_for('auth.logout') }}" class="mt-3">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="ao-perfil-boton-secundario">Cerrar sesión</button>
+                </form>
             </aside>
 
             <!-- Contenido -->
@@ -54,16 +60,20 @@
 
                         <button type="button"
                                 id="perfilEditar"
-                                class="ao-perfil-boton">
+                                class="ao-perfil-boton" {% if editando %}hidden{% endif %}>
                             <i class="fa-solid fa-pen" aria-hidden="true"></i>
                             Editar perfil
                         </button>
                     </div>
 
-                    <form id="perfilFormulario">
-                        <fieldset id="perfilCampos" disabled>
+                    {% if error %}
+                    <p class="alert alert-danger" role="alert">{{ error }}</p>
+                    {% endif %}
+                    <form id="perfilFormulario" method="post" action="{{ url_for('auth.account') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <fieldset id="perfilCampos" {% if not editando %}disabled{% endif %}>
                             <legend class="visually-hidden">
-                                Información personal de demostración
+                                Información personal
                             </legend>
 
                             <div class="ao-perfil-dato">
@@ -71,7 +81,8 @@
                                 <input id="perfilNombre"
                                        name="nombre"
                                        type="text"
-                                       value="María Jiménez"
+                                       value="{{ perfil['nombre'] }}"
+                                       maxlength="150"
                                        autocomplete="name"
                                        required>
                             </div>
@@ -81,7 +92,8 @@
                                 <input id="perfilCorreo"
                                        name="correo"
                                        type="email"
-                                       value="maria.jimenez@correo.com"
+                                       value="{{ perfil['correo'] }}"
+                                       maxlength="254"
                                        autocomplete="email"
                                        required>
                             </div>
@@ -91,9 +103,9 @@
                                 <input id="perfilTelefono"
                                        name="telefono"
                                        type="tel"
-                                       value="+506 8888 1234"
-                                       autocomplete="tel"
-                                       required>
+                                       value="{{ perfil['telefono'] }}"
+                                       maxlength="30"
+                                       autocomplete="tel">
                             </div>
 
                             <div id="perfilDireccion" class="ao-perfil-dato">
@@ -101,15 +113,15 @@
                                 <input id="perfilDireccionTexto"
                                        name="direccion"
                                        type="text"
-                                       value="Barrio Los Ángeles, Heredia, Costa Rica"
-                                       autocomplete="street-address"
-                                       required>
+                                       value="{{ perfil['direccion'] }}"
+                                       maxlength="500"
+                                       autocomplete="street-address">
                             </div>
                         </fieldset>
 
                         <div id="perfilAcciones"
                              class="ao-perfil-acciones"
-                             hidden>
+                             {% if not editando %}hidden{% endif %}>
                             <button type="submit" class="ao-perfil-boton">
                                 Guardar cambios
                             </button>
@@ -125,20 +137,20 @@
                     <p id="perfilMensaje"
                        class="ao-perfil-mensaje"
                        role="status"
-                       aria-live="polite"></p>
+                       aria-live="polite">{% for categoria, mensaje in get_flashed_messages(with_categories=true) %}{{ mensaje }}{% endfor %}</p>
                 </section>
 
-                <!-- Pedidos de ejemplo -->
+                <!-- Historial pendiente de integración -->
                 <section id="perfilPedidos" class="ao-perfil-panel">
                     <div class="ao-perfil-encabezado">
                         <h2>Mis pedidos recientes</h2>
-                        <span class="ao-perfil-etiqueta">Datos de ejemplo</span>
+                        <span class="ao-perfil-etiqueta">Historial de pedidos</span>
                     </div>
 
                     <div class="table-responsive">
                         <table class="table ao-perfil-tabla">
                             <caption class="visually-hidden">
-                                Pedidos ficticios del perfil de demostración
+                                Historial de pedidos de la cuenta
                             </caption>
 
                             <thead>
@@ -153,44 +165,8 @@
 
                             <tbody>
                                 <tr>
-                                    <th scope="row">#1045</th>
-                                    <td>12/10/2026</td>
-                                    <td>3</td>
-                                    <td>₡22 100</td>
-                                    <td>
-                                        <span class="ao-perfil-estado entregado">
-                                            <i class="fa-solid fa-truck"
-                                               aria-hidden="true"></i>
-                                            Entregado
-                                        </span>
-                                    </td>
-                                </tr>
-
-                                <tr>
-                                    <th scope="row">#1052</th>
-                                    <td>20/10/2026</td>
-                                    <td>2</td>
-                                    <td>₡10 700</td>
-                                    <td>
-                                        <span class="ao-perfil-estado camino">
-                                            <i class="fa-solid fa-truck"
-                                               aria-hidden="true"></i>
-                                            En camino
-                                        </span>
-                                    </td>
-                                </tr>
-
-                                <tr>
-                                    <th scope="row">#1058</th>
-                                    <td>25/10/2026</td>
-                                    <td>1</td>
-                                    <td>₡6 500</td>
-                                    <td>
-                                        <span class="ao-perfil-estado procesando">
-                                            <i class="fa-regular fa-clock"
-                                               aria-hidden="true"></i>
-                                            Procesando
-                                        </span>
+                                    <td colspan="5" class="text-center text-secondary py-4">
+                                        Todavía no hay pedidos disponibles para mostrar.
                                     </td>
                                 </tr>
                             </tbody>

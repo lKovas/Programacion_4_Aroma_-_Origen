@@ -1,0 +1,18 @@
+{% extends "account/auth_base.html" %}
+{% block titulo %}Tu cuenta{% endblock %}
+{% block contenido %}
+<p>Sesión iniciada correctamente.</p>
+<dl>
+    <dt>Nombre</dt><dd>{{ g.usuario['nombre'] }}</dd>
+    <dt>Correo</dt><dd>{{ g.usuario['correo'] }}</dd>
+    <dt>Rol</dt><dd>{{ g.usuario['rol'] }}</dd>
+</dl>
+<p class="text-secondary">La edición del perfil estará disponible en una próxima etapa.</p>
+{% if g.usuario['rol'] == 'admin' %}
+<p><a href="{{ url_for('auth.admin') }}">Comprobar acceso administrativo</a></p>
+{% endif %}
+<form method="post" action="{{ url_for('auth.logout') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="btn btn-outline-primary w-100">Cerrar sesión</button>
+</form>
+{% endblock %}
