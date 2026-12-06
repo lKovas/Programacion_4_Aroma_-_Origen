@@ -2,12 +2,11 @@ import re
 import secrets
 import sqlite3
 from functools import wraps
-from pathlib import Path
 
 import click
 from flask import (
-    Blueprint, abort, current_app, flash, g, redirect, render_template,
-    render_template_string, request, session, url_for,
+    Blueprint, abort, flash, g, redirect, render_template, request,
+    session, url_for,
 )
 from flask.cli import with_appcontext
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -16,7 +15,7 @@ from db import get_db
 
 
 bp = Blueprint("auth", __name__, url_prefix="/auth")
-
+ESTADOS = ("Pendiente", "En preparación", "Enviado", "Entregado", "Cancelado")
 
 def normalizar_correo(correo):
     return correo.strip().lower()
@@ -151,8 +150,11 @@ def login():
                 or not check_password_hash(usuario["password_hash"], password)):
             error = "Correo o contraseña incorrectos."
         else:
+            carrito = session.get("carrito")
             session.clear()
             session["user_id"] = usuario["id"]
+            if carrito:
+                session["carrito"] = carrito
             return redirect(url_for("auth.account"))
     return render_template("account/login.html", error=error, correo=correo)
 
@@ -194,15 +196,37 @@ def account():
             else:
                 flash("Datos personales guardados correctamente.", "success")
                 return redirect(url_for("auth.account"))
-    archivo = Path(current_app.root_path) / "index.html"
-    return render_template_string(archivo.read_text(encoding="utf-8"),
-                                  perfil=datos, error=error, editando=bool(error))
-
+    pedidos = get_db().execute(
+        "SELECT p.id, p.fecha, p.total, p.estado, "
+        "GROUP_CONCAT(i.cantidad || ' × ' || i.nombre, ', ') AS productos "
+        "FROM pedidos p LEFT JOIN pedido_items i ON i.pedido_id = p.id "
+        "WHERE p.usuario_id = ? GROUP BY p.id ORDER BY p.id DESC LIMIT 10",
+        (g.usuario["id"],),
+    ).fetchall()
+    return render_template("main/home.html", perfil=datos, error=error,
+                           editando=bool(error), pedidos=pedidos)
 
 @bp.get("/admin")
 @admin_required
 def admin():
-    return render_template("account/admin_provisional.html")
+   return redirect(url_for("admin.pedidos"))
+
+
+@bp.post("/admin/pedidos/<int:pedido_id>/estado")
+@admin_required
+def cambiar_estado(pedido_id):
+    estado = request.form.get("estado", "")
+    if estado not in ESTADOS:
+        abort(400, description="Estado no válido.")
+    conexion = get_db()
+    cur = conexion.execute(
+        "UPDATE pedidos SET estado = ? WHERE id = ?", (estado, pedido_id)
+    )
+    conexion.commit()
+    if cur.rowcount == 0:
+        abort(404)
+    flash(f"Pedido #{pedido_id} actualizado a «{estado}».", "success")
+    return redirect(url_for("auth.admin", estado=request.form.get("filtro", "")))
 
 
 @click.command("create-admin")
@@ -227,3 +251,4 @@ def create_admin_command():
         conexion.rollback()
         raise click.ClickException("Ya existe una cuenta con ese correo.") from None
     click.echo("Cuenta administrativa creada.")
+    

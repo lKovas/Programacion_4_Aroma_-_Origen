@@ -1,11 +1,13 @@
 import os
 from pathlib import Path
 
-from flask import Flask, abort, render_template, render_template_string
+from flask import Flask, render_template
 
+import carrito
 import db
 import auth
-
+import shop
+import admin
 
 app = Flask(__name__, template_folder="views", static_folder="assets",
             static_url_path="/assets")
@@ -22,30 +24,17 @@ app.config["DATABASE"] = str(Path(app.instance_path) / "aroma_origen.sqlite")
 
 db.init_app(app)
 app.register_blueprint(auth.bp)
+app.register_blueprint(carrito.bp)
+app.register_blueprint(admin.bp)
+app.register_blueprint(shop.bp)
+app.cli.add_command(shop.seed_command)
 app.cli.add_command(auth.create_admin_command)
-
-FRAGMENTOS_PUBLICOS = {
-    "main/navbar/navbar.html",
-    "main/body/body.html",
-    "main/footer/footer.html",
-    "shop/catalog.html",
-    "shop/product_list.html",
-    "checkout/checkout.html",
-}
 
 
 @app.get("/")
 @app.get("/index.html")
 def inicio():
-    archivo = Path(app.root_path) / "index.html"
-    return render_template_string(archivo.read_text(encoding="utf-8"))
-
-
-@app.get("/views/<path:fragmento>")
-def fragmento_publico(fragmento):
-    if fragmento not in FRAGMENTOS_PUBLICOS:
-        abort(404)
-    return render_template(fragmento)
+    return render_template("main/home.html")
 
 
 if __name__ == "__main__":

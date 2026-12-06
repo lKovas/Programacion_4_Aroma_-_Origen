@@ -1,6 +1,6 @@
 {% extends "account/auth_base.html" %}
 {% block titulo %}Crear cuenta{% endblock %}
-{% block contenido %}
+{% block formulario %}
 <p class="text-secondary">Regístrate en Aroma y Origen.</p>
 <form method="post" action="{{ url_for('auth.register') }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

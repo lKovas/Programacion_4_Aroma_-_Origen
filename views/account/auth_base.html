@@ -1,37 +1,21 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block titulo %}Mi cuenta{% endblock %} | Aroma y Origen</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="{{ url_for('static', filename='styles/styles.css') }}" rel="stylesheet">
-</head>
-<body>
-    <header class="border-bottom py-3">
-        <div class="container">
-            <a href="{{ url_for('inicio') }}" aria-label="Aroma y Origen – Inicio">
-                <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Aroma y Origen" width="216" class="img-fluid">
-            </a>
+{% extends 'base.html' %}
+{% block contenido %}
+<main class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+            <section class="surface p-4 p-md-5" aria-labelledby="tituloCuenta">
+                <p class="small text-uppercase ao-brand-accent">Café · Té · Origen</p>
+                <h1 id="tituloCuenta" class="h2 mb-3">{{ self.titulo() }}</h1>
+                {% for categoria, mensaje in get_flashed_messages(with_categories=true) %}
+                <div class="alert alert-{{ categoria }}" role="status">{{ mensaje }}</div>
+                {% endfor %}
+                {% if error %}
+                <div class="alert alert-danger" role="alert">{{ error }}</div>
+                {% endif %}
+                {% block formulario %}{% endblock %}
+            </section>
+            <p class="text-center mt-4"><a href="{{ url_for('inicio') }}">Volver a la tienda</a></p>
         </div>
-    </header>
-    <main class="container py-5">
-        <div class="row justify-content-center">
-            <div class="col-12 col-md-8 col-lg-6">
-                <section class="surface p-4 p-md-5" aria-labelledby="tituloCuenta">
-                    <p class="small text-uppercase ao-brand-accent">Café · Té · Origen</p>
-                    <h1 id="tituloCuenta" class="h2 mb-3">{{ self.titulo() }}</h1>
-                    {% for categoria, mensaje in get_flashed_messages(with_categories=true) %}
-                    <div class="alert alert-{{ categoria }}" role="status">{{ mensaje }}</div>
-                    {% endfor %}
-                    {% if error %}
-                    <div class="alert alert-danger" role="alert">{{ error }}</div>
-                    {% endif %}
-                    {% block contenido %}{% endblock %}
-                </section>
-                <p class="text-center mt-4"><a href="{{ url_for('inicio') }}">Volver a la tienda</a></p>
-            </div>
-        </div>
-    </main>
-</body>
-</html>
+    </div>
+</main>
+{% endblock %}

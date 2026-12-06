@@ -1,6 +1,6 @@
 {% extends "account/auth_base.html" %}
 {% block titulo %}Iniciar sesión{% endblock %}
-{% block contenido %}
+{% block formulario %}
 <p class="text-secondary">Te damos la bienvenida a Aroma y Origen.</p>
 <form method="post" action="{{ url_for('auth.login') }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

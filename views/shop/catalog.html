@@ -1,112 +1,99 @@
- <!-- Contenido principal del catálogo -->
-    <main class="container my-5">
-
-        <!-- Encabezado del catálogo -->
-        <section class="mb-5">
-
-            <div class="row align-items-center g-4">
-
-                <!-- Título y descripción -->
-                <div class="col-12 col-lg-7">
-
-                    <h1>Encuentra tu próxima pausa</h1>
-
-                    <p class="lead">
-                        Café, té y accesorios para momentos que importan.
-                    </p>
-
-                </div>
-
-                <!-- Buscador de productos -->
-                <div class="col-12 col-lg-5">
-
-                    <label for="buscarProducto" class="form-label">
-                        Buscar productos
-                    </label>
-
-                    <input
-                        type="search"
-                        class="form-control"
-                        id="buscarProducto"
-                        name="buscarProducto"
-                        placeholder="Buscar productos...">
-
-                </div>
-
+{% extends 'base.html' %}
+{% block titulo %}Catálogo | Aroma y Origen{% endblock %}
+{% block contenido %}
+<main class="container my-5">
+    <form method="get" action="{{ url_for('shop.catalogo') }}" class="row align-items-end g-4 mb-5">
+        <div class="col-12 col-lg-7">
+            <h1>Encuentra tu próxima pausa</h1>
+            <p class="lead">Café, té y accesorios para momentos que importan.</p>
+        </div>
+        <div class="col-12 col-lg-5">
+            <label for="q" class="form-label">Buscar productos</label>
+            <div class="input-group">
+                <input type="search" class="form-control" id="q" name="q" value="{{ q }}"
+                    placeholder="Buscar productos...">
+                {% if categoria != 'todos' %}<input type="hidden" name="categoria" value="{{ categoria }}">{% endif %}
+                <button class="btn btn-success" type="submit">Buscar</button>
             </div>
+        </div>
+    </form>
 
-        </section>
+    <div class="row g-4">
+        <aside class="col-12 col-lg-3">
+            <div class="card">
+                <div class="card-body">
+                    <h2 class="h4 mb-4">Categorías</h2>
+                    <div class="list-group">
+                        <a class="list-group-item list-group-item-action {{ 'active' if categoria == 'todos' }}"
+                            href="{{ url_for('shop.catalogo', q=q or None) }}">Todos</a>
+                        {% for clave, nombre in categorias.items() %}
+                        <a class="list-group-item list-group-item-action {{ 'active' if categoria == clave }}"
+                            href="{{ url_for('shop.catalogo', categoria=clave, q=q or None) }}">{{ nombre }}</a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </aside>
 
-        <!-- Sección de productos -->
-        <section id="productos">
-
-            <div class="row g-4">
-
-                <!-- Menú lateral de categorías -->
-                <aside class="col-12 col-lg-3">
-
-                    <div class="card">
-
-                        <div class="card-body">
-
-                            <h2 class="h4 mb-4">Categorías</h2>
-
-                            <div class="list-group">
-
-                                <button type="button"
-                                    class="list-group-item list-group-item-action active"
-                                    data-categoria="todos">
-                                    Todos
-                                </button>
-
-                                <button type="button"
-                                    class="list-group-item list-group-item-action"
-                                    data-categoria="cafe">
-                                    Café
-                                </button>
-
-                                <button type="button"
-                                    class="list-group-item list-group-item-action"
-                                    data-categoria="te">
-                                    Té
-                                </button>
-
-                                <button type="button"
-                                    class="list-group-item list-group-item-action"
-                                    data-categoria="accesorios">
-                                    Accesorios
-                                </button>
-
-                            </div>
-
+        <div class="col-12 col-lg-9">
+            <h2 class="mb-3">Nuestros productos</h2>
+            <div class="row g-4" id="listaProductos">
+                {% for p in productos %}
+                <div class="col-12 col-md-6 col-xl-4 ao-producto" data-nombre="{{ p.nombre }}">
+                    <div class="card h-100">
+                        <img src="{{ url_for('static', filename='img/' ~ p.imagen) }}" class="card-img-top"
+                            alt="{{ p.nombre }} de Aroma y Origen">
+                        <div class="card-body d-flex flex-column">
+                            <h3 class="h5 card-title">{{ p.nombre }}</h3>
+                            <p class="card-text text-secondary">{{ categorias[p.categoria] }}</p>
+                            <p class="fw-bold">{{ p.precio|colones }}</p>
+                            <a href="{{ url_for('shop.detalle', producto_id=p.id) }}"
+                                class="btn btn-success mt-auto">Ver producto</a>
                         </div>
-
                     </div>
-
-                </aside>
-
-                <!-- Área principal de productos -->
-                <div class="col-12 col-lg-9">
-
-                    <h2 class="mb-3">Nuestros productos</h2>
-
-                    <p>
-                        Descubre nuestra selección de café, té y accesorios.
-                    </p>
-
-                    <!-- Contenedor para las tarjetas de productos -->
-                    <div class="row g-4" id="listaProductos">
-
-                        <!-- Las tarjetas se generan automáticamente con JavaScript -->
-
-                    </div>
-
                 </div>
-
+                {% else %}
+                <div class="col-12">
+                    <div class="alert alert-warning" role="status">No encontramos productos que coincidan con tu
+                        búsqueda. Intenta con otro nombre o categoría.</div>
+                </div>
+                {% endfor %}
             </div>
+        </div>
+    </div>
+</main>
+{% endblock %}
 
-        </section>
+{% block scripts %}
+<script>
+    (function () {
+        const input = document.getElementById("q");
+        const lista = document.getElementById("listaProductos");
+        if (!input || !lista) return;
 
-    </main>
+        const normalizar = t => t.toLowerCase()
+            .normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
 
-    
+        const aviso = document.createElement("div");
+        aviso.className = "col-12 alert alert-warning";
+        aviso.setAttribute("role", "status");
+        aviso.textContent = "No encontramos productos que coincidan con tu búsqueda. Intenta con otro nombre o categoría.";
+        aviso.hidden = true;
+        lista.appendChild(aviso);
+
+        function filtrar() {
+            const buscado = normalizar(input.value);
+            let visibles = 0;
+            lista.querySelectorAll(".ao-producto").forEach(el => {
+                const coincide = normalizar(el.dataset.nombre).includes(buscado);
+                el.hidden = !coincide;
+                if (coincide) visibles++;
+            });
+            aviso.hidden = visibles !== 0;
+        }
+
+        input.addEventListener("input", filtrar);
+        filtrar();
+    })();
+</script>
+{% endblock %}

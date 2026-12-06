@@ -2,7 +2,7 @@
   <div class="container-fluid ao-navbar-container">
 
     <!-- Espacio reservado para el logo completo -->
-    <a class="navbar-brand ao-logo-space" href="index.html" aria-label="Aroma y Origen – Inicio">
+    <a class="navbar-brand ao-logo-space" href="{{ url_for('inicio') }}" aria-label="Aroma y Origen – Inicio">
       <img src="assets/img/negativo.png" alt="Aroma y Origen" style="width: 216px; max-width: 100%; height: auto;">
     </a>
 
@@ -17,19 +17,22 @@
       <ul class="navbar-nav ao-navbar-links">
 
         <li class="nav-item">
-          <a class="nav-link active" href="index.html" aria-current="page">
+          <a class="nav-link {{ 'active' if request.endpoint == 'inicio' }}" href="{{ url_for('inicio') }}" {% if
+            request.endpoint=='inicio' %}aria-current="page" {% endif %}>
             Inicio
           </a>
         </li>
 
         <li class="nav-item">
-          <a class="nav-link" href="views/shop/catalog.html">
+          <a class="nav-link {{ 'active' if request.endpoint == 'shop.catalogo' }}"
+            href="{{ url_for('shop.catalogo') }}" {% if request.endpoint=='shop.catalogo' %}aria-current="page" {% endif
+            %}>
             Catálogo
           </a>
         </li>
 
         <li class="nav-item">
-          <a class="nav-link" href="#contacto">
+          <a class="nav-link" href="{{ url_for('inicio') }}#contacto">
             Contacto
           </a>
         </li>
@@ -49,13 +52,14 @@
 
       <span class="ao-navbar-divider" aria-hidden="true"></span>
 
-      <button type="button" class="ao-navbar-icon ao-navbar-cart" aria-label="Carrito: 0 productos">
+      <a href="{{ url_for('carrito.ver') }}" class="ao-navbar-icon ao-navbar-cart"
+        aria-label="Carrito: {{ carrito_cantidad }} productos">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M5 7h14l2 15H3L5 7Z"></path>
           <path d="M9 9V5a3 3 0 0 1 6 0v4"></path>
         </svg>
-        <span class="ao-cart-count" aria-hidden="true">0</span>
-      </button>
+        <span class="ao-cart-count" aria-hidden="true">{{ carrito_cantidad }}</span>
+      </a>
 
     </div>
 

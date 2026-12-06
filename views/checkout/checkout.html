@@ -1,66 +1,99 @@
+{% extends 'base.html' %}
+{% block titulo %}Pago | Aroma y Origen{% endblock %}
+{% block contenido %}
 <main class="ao-carrito">
     <section class="ao-carrito-banner">
         <div class="container">
-            <h1>Tu carrito</h1>
-            <p>Tu próxima pausa está casi lista.</p>
+            <h1>Pago</h1>
+            <p>Revisa tu pedido y completa tus datos.</p>
         </div>
     </section>
 
     <div class="container ao-carrito-contenido">
         <div class="ao-carrito-distribucion">
 
-            <!-- Productos -->
-            <section aria-label="Productos del carrito">
-                <div class="ao-carrito-tabla">
-                    <div class="ao-carrito-cabecera" aria-hidden="true">
-                        <span>Producto</span>
-                        <span>Precio</span>
-                        <span>Cantidad</span>
-                        <span>Subtotal</span>
+            <section aria-label="Datos de envío y pago">
+                <form method="post" action="{{ url_for('carrito.confirmar') }}" id="formPago">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <h2>Datos de envío</h2>
+                    <div class="mb-3">
+                        <label for="direccion" class="form-label">Dirección</label>
+                        <textarea id="direccion" name="direccion" class="form-control" rows="2" maxlength="500"
+                            required>{{ g.usuario['direccion'] or '' }}</textarea>
                     </div>
+                    <div class="mb-3">
+                        <label for="telefono" class="form-label">Teléfono</label>
+                        <input id="telefono" name="telefono" class="form-control" maxlength="30"
+                            value="{{ g.usuario['telefono'] or '' }}" required>
+                    </div>
+                    
+                    <h2>Pago (simulado)</h2>
+                    <div class="mb-3">
+                        <label for="tarjeta" class="form-label">Número de tarjeta</label>
+                        <input id="tarjeta" name="tarjeta" class="form-control" inputmode="numeric" autocomplete="off"
+                            placeholder="1234 5678 9012 3456" maxlength="19" pattern="\d{4} \d{4} \d{4} \d{4}"
+                            title="16 dígitos" required>
+                    </div>
+                    <div class="row">
+                        <div class="col mb-3">
+                            <label for="vence" class="form-label">Vencimiento</label>
+                            <input id="vence" class="form-control" inputmode="numeric" autocomplete="off"
+                                placeholder="MM/AA" maxlength="5" pattern="(0[1-9]|1[0-2])/\d{2}" title="Formato MM/AA"
+                                required>
+                        </div>
+                        <div class="col mb-3">
+                            <label for="cvv" class="form-label">CVV</label>
+                            <input id="cvv" class="form-control" inputmode="numeric" autocomplete="off"
+                                placeholder="123" maxlength="3" pattern="\d{3}" title="3 dígitos" required>
+                        </div>
+                    </div>
+                </form>
 
-                    <div id="carritoProductos"></div>
-                </div>
-
-                <a href="views/shop/catalog.html"
-                   class="ao-carrito-volver">
+                <a href="{{ url_for('carrito.ver') }}" class="ao-carrito-volver">
                     <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
-                    Seguir comprando
+                    Volver al carrito
                 </a>
             </section>
 
-            <!-- Resumen -->
             <aside class="ao-carrito-resumen" aria-labelledby="tituloResumen">
                 <h2 id="tituloResumen">Resumen del pedido</h2>
-
+                {% for l in lineas %}
                 <div class="ao-carrito-linea">
-                    <span>Productos (<span id="carritoCantidad">0</span>)</span>
-                    <span id="carritoSubtotal">₡0</span>
+                    <span>{{ l.cantidad }} × {{ l.producto.nombre }}</span>
+                    <span>{{ l.subtotal | colones }}</span>
                 </div>
-
+                {% endfor %}
                 <div class="ao-carrito-total">
                     <span>Total</span>
-                    <strong id="carritoTotal">₡0</strong>
+                    <strong>{{ total | colones }}</strong>
                 </div>
-
-                <button type="button"
-                        id="carritoFinalizar"
-                        class="ao-carrito-finalizar"
-                        disabled>
-                    Finalizar compra
-                    <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-                </button>
-
-                <p class="ao-carrito-nota">
-                    Compra simulada para fines académicos.
-                </p>
+                <p class="ao-carrito-nota">Compra simulada para fines académicos. No se cobra ni se guarda ninguna
+                    tarjeta.</p>
             </aside>
-
         </div>
 
-        <p id="carritoMensaje"
-           class="ao-carrito-mensaje"
-           role="status"
-           aria-live="polite"></p>
+        <p class="ao-carrito-mensaje" role="status" aria-live="polite">
+            {% for mensaje in get_flashed_messages() %}{{ mensaje }} {% endfor %}
+        </p>
     </div>
 </main>
+
+<script>
+    document.getElementById("tarjeta").addEventListener("input", function () {
+        const d = this.value.replace(/\D/g, "").slice(0, 16);
+        this.value = d.replace(/(\d{4})(?=\d)/g, "$1 ");
+    });
+
+    document.getElementById("vence").addEventListener("input", function () {
+        let d = this.value.replace(/\D/g, "").slice(0, 4);
+        if (d.length >= 3) d = d.slice(0, 2) + "/" + d.slice(2);
+        this.value = d;
+    });
+
+    document.getElementById("cvv").addEventListener("input", function () {
+        this.value = this.value.replace(/\D/g, "").slice(0, 3);
+    });
+</script>
+
+{% endblock %}

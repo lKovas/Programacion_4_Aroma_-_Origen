@@ -43,8 +43,7 @@
             <!-- Contenido -->
             <div class="ao-perfil-principal">
 
-                <section class="ao-perfil-banner"
-                         aria-label="Mensaje de la marca">
+                <section class="ao-perfil-banner" aria-label="Mensaje de la marca">
                     <div>
                         <p>Aroma y Origen</p>
                         <h2>Más que una bebida,<br>una historia de origen.</h2>
@@ -58,9 +57,8 @@
                     <div class="ao-perfil-encabezado">
                         <h2>Mi perfil</h2>
 
-                        <button type="button"
-                                id="perfilEditar"
-                                class="ao-perfil-boton" {% if editando %}hidden{% endif %}>
+                        <button type="button" id="perfilEditar" class="ao-perfil-boton" {% if editando %}hidden{% endif
+                            %}>
                             <i class="fa-solid fa-pen" aria-hidden="true"></i>
                             Editar perfil
                         </button>
@@ -78,66 +76,42 @@
 
                             <div class="ao-perfil-dato">
                                 <label for="perfilNombre">Nombre:</label>
-                                <input id="perfilNombre"
-                                       name="nombre"
-                                       type="text"
-                                       value="{{ perfil['nombre'] }}"
-                                       maxlength="150"
-                                       autocomplete="name"
-                                       required>
+                                <input id="perfilNombre" name="nombre" type="text" value="{{ perfil['nombre'] }}"
+                                    maxlength="150" autocomplete="name" required>
                             </div>
 
                             <div class="ao-perfil-dato">
                                 <label for="perfilCorreo">Correo:</label>
-                                <input id="perfilCorreo"
-                                       name="correo"
-                                       type="email"
-                                       value="{{ perfil['correo'] }}"
-                                       maxlength="254"
-                                       autocomplete="email"
-                                       required>
+                                <input id="perfilCorreo" name="correo" type="email" value="{{ perfil['correo'] }}"
+                                    maxlength="254" autocomplete="email" required>
                             </div>
 
                             <div class="ao-perfil-dato">
                                 <label for="perfilTelefono">Teléfono:</label>
-                                <input id="perfilTelefono"
-                                       name="telefono"
-                                       type="tel"
-                                       value="{{ perfil['telefono'] }}"
-                                       maxlength="30"
-                                       autocomplete="tel">
+                                <input id="perfilTelefono" name="telefono" type="tel" value="{{ perfil['telefono'] }}"
+                                    maxlength="30" autocomplete="tel">
                             </div>
 
                             <div id="perfilDireccion" class="ao-perfil-dato">
                                 <label for="perfilDireccionTexto">Dirección:</label>
-                                <input id="perfilDireccionTexto"
-                                       name="direccion"
-                                       type="text"
-                                       value="{{ perfil['direccion'] }}"
-                                       maxlength="500"
-                                       autocomplete="street-address">
+                                <input id="perfilDireccionTexto" name="direccion" type="text"
+                                    value="{{ perfil['direccion'] }}" maxlength="500" autocomplete="street-address">
                             </div>
                         </fieldset>
 
-                        <div id="perfilAcciones"
-                             class="ao-perfil-acciones"
-                             {% if not editando %}hidden{% endif %}>
+                        <div id="perfilAcciones" class="ao-perfil-acciones" {% if not editando %}hidden{% endif %}>
                             <button type="submit" class="ao-perfil-boton">
                                 Guardar cambios
                             </button>
 
-                            <button type="button"
-                                    id="perfilCancelar"
-                                    class="ao-perfil-boton-secundario">
+                            <button type="button" id="perfilCancelar" class="ao-perfil-boton-secundario">
                                 Cancelar
                             </button>
                         </div>
                     </form>
 
-                    <p id="perfilMensaje"
-                       class="ao-perfil-mensaje"
-                       role="status"
-                       aria-live="polite">{% for categoria, mensaje in get_flashed_messages(with_categories=true) %}{{ mensaje }}{% endfor %}</p>
+                    <p id="perfilMensaje" class="ao-perfil-mensaje" role="status" aria-live="polite">{% for categoria,
+                        mensaje in get_flashed_messages(with_categories=true) %}{{ mensaje }}{% endfor %}</p>
                 </section>
 
                 <!-- Historial pendiente de integración -->
@@ -164,11 +138,20 @@
                             </thead>
 
                             <tbody>
+                                {% for p in pedidos %}
                                 <tr>
-                                    <td colspan="5" class="text-center text-secondary py-4">
-                                        Todavía no hay pedidos disponibles para mostrar.
+                                    <td>#{{ p.id }}</td>
+                                    <td>{{ p.fecha }}</td>
+                                    <td>{{ p.productos }}</td>
+                                    <td>{{ p.total | colones }}</td>
+                                    <td>{{ p.estado }}</td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="5" class="text-center text-secondary py-4">Todavía no tienes pedidos.
                                     </td>
                                 </tr>
+                                {% endfor %}
                             </tbody>
                         </table>
                     </div>

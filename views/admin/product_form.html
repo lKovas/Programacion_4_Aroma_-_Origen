@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block titulo %}{{ 'Editar' if editando else 'Nuevo' }} producto | Administración{% endblock %}
+{% block contenido %}
+<main class="container py-4" style="max-width:720px">
+    <h1 class="h3 mb-3">{{ 'Editar producto' if editando else 'Nuevo producto' }}</h1>
+
+    {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
+
+    <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="mb-3">
+            <label for="nombre" class="form-label">Nombre</label>
+            <input id="nombre" name="nombre" class="form-control" maxlength="150" required value="{{ p.nombre or '' }}">
+        </div>
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label for="categoria" class="form-label">Categoría</label>
+                <select id="categoria" name="categoria" class="form-select" required>
+                    {% for clave, nombre in categorias.items() %}
+                    <option value="{{ clave }}" {% if p.categoria == clave %}selected{% endif %}>{{ nombre }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label for="precio" class="form-label">Precio (₡)</label>
+                <input id="precio" name="precio" class="form-control" inputmode="numeric" required value="{{ p.precio if p.precio is not none else '' }}">
+            </div>
+        </div>
+        <div class="mb-3">
+            <label for="imagen" class="form-label">Archivo de imagen (en assets/img)</label>
+            <input id="imagen" name="imagen" class="form-control" placeholder="cafe-nuevo.png" required value="{{ p.imagen or '' }}">
+        </div>
+        <div class="mb-3">
+            <label for="descripcion" class="form-label">Descripción</label>
+            <textarea id="descripcion" name="descripcion" class="form-control" rows="3" maxlength="1000">{{ p.descripcion or '' }}</textarea>
+        </div>
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label for="origen" class="form-label">Origen</label>
+                <input id="origen" name="origen" class="form-control" maxlength="150" value="{{ p.origen or '' }}">
+            </div>
+            <div class="col-md-6 mb-3">
+                <label for="presentacion" class="form-label">Presentación</label>
+                <input id="presentacion" name="presentacion" class="form-control" maxlength="150" value="{{ p.presentacion or '' }}">
+            </div>
+        </div>
+        <div class="form-check mb-4">
+            <input id="disponible" name="disponible" type="checkbox" class="form-check-input" {% if p.disponible %}checked{% endif %}>
+            <label for="disponible" class="form-check-label">Disponible para la venta</label>
+        </div>
+
+        <button class="btn btn-primary">Guardar</button>
+        <a href="{{ url_for('admin.productos') }}" class="btn btn-link">Cancelar</a>
+    </form>
+</main>
+{% endblock %}

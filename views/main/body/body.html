@@ -22,7 +22,7 @@
             Café, té y accesorios para disfrutar el origen.
           </p>
 
-          <a href="views/shop/catalog.html" class="btn btn-primary px-4">
+          <a href={{ url_for('shop.catalogo') }} class="btn btn-primary px-4">
             Explorar catálogo
             <i class="fa-solid fa-arrow-right ms-2" aria-hidden="true"></i>
           </a>
@@ -39,7 +39,7 @@
 
       <!-- CAFÉ -->
       <div class="col-md-4">
-        <a href="views/shop/catalog.html" class="text-decoration-none">
+       <a href="{{ url_for('shop.catalogo', categoria='cafe') }}" class="text-decoration-none">
           <div class="position-relative overflow-hidden rounded-3">
 
             <img src="https://images.unsplash.com/photo-1559525839-b184a4d698c7?auto=format&fit=crop&w=800&q=85"
@@ -63,7 +63,7 @@
 
       <!-- TÉ -->
       <div class="col-md-4">
-        <a href="views/shop/catalog.html" class="text-decoration-none">
+        <a href="{{ url_for('shop.catalogo', categoria='te') }}" class="text-decoration-none">
           <div class="position-relative overflow-hidden rounded-3">
 
             <img src="https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=800&q=85"
@@ -87,7 +87,7 @@
 
       <!-- ACCESORIOS -->
       <div class="col-md-4">
-        <a href="views/shop/catalog.html" class="text-decoration-none">
+        <a href="{{ url_for('shop.catalogo', categoria='accesorios') }}" class="text-decoration-none">
           <div class="position-relative overflow-hidden rounded-3">
 
             <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=800&q=85"
@@ -116,128 +116,70 @@
   <section class="container pb-4">
 
     <div class="d-flex justify-content-between align-items-center mb-3">
-      <h2 class="h4 fw-bold mb-0 ao-font-georgia">
-        Productos destacados
-      </h2>
+      <h2 class="h4 fw-bold mb-0 ao-font-georgia">Productos destacados</h2>
 
-      <a href="views/shop/catalog.html" class="small ao-catalog-link">
-        Ver todo el catálogo
-        <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i>
-      </a>
+      <div class="d-flex align-items-center gap-3">
+        <a href="{{ url_for('shop.catalogo') }}" class="small ao-catalog-link">
+          Ver todo el catálogo
+          <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i>
+        </a>
+        <div class="ao-carrusel-flechas">
+          <button type="button" id="destPrev" aria-label="Anterior">
+            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+          </button>
+          <button type="button" id="destNext" aria-label="Siguiente">
+            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
     </div>
 
-    <div class="row g-3">
-
-      <!-- PRODUCTO 1 -->
-      <div class="col-6 col-md-3">
+    <div class="ao-carrusel" id="destPista">
+      {% for p in productos_destacados() %}
+      <div class="ao-carrusel-item">
         <div class="card h-100 border-0">
 
-          <img src="https://images.unsplash.com/photo-1559525839-b184a4d698c7?auto=format&fit=crop&w=600&q=85"
-            alt="Café de altura" class="product-image">
+          <a href="{{ url_for('shop.detalle', producto_id=p.id) }}">
+            <img src="{{ url_for('static', filename='img/' ~ p.imagen) }}"
+                 alt="{{ p.nombre }}" class="product-image" loading="lazy">
+          </a>
 
           <div class="card-body p-3">
-            <h3 class="h6 fw-bold mb-1">Café de Altura</h3>
-
-            <p class="small text-secondary mb-1">
-              100% Arábica · 250 g
-            </p>
+            <h3 class="h6 fw-bold mb-1">{{ p.nombre }}</h3>
+            <p class="small text-secondary mb-1">{{ p.presentacion or '' }}</p>
 
             <div class="d-flex justify-content-between align-items-center">
-              <span class="product-price">₡4.900</span>
+              <span class="product-price">{{ p.precio | colones }}</span>
 
-              <a href="views/shop/catalog.html" class="btn btn-primary btn-sm px-2"
-                aria-label="Ver producto en el catálogo">
-                <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
-              </a>
+              <form method="post" action="{{ url_for('carrito.agregar', producto_id=p.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-primary ao-btn-carrito"
+                        aria-label="Agregar {{ p.nombre }} al carrito">
+                  <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
+                </button>
+              </form>
             </div>
           </div>
 
         </div>
       </div>
-
-      <!-- PRODUCTO 2 -->
-      <div class="col-6 col-md-3">
-        <div class="card h-100 border-0">
-
-          <img src="https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=600&q=85"
-            alt="Té verde" class="product-image">
-
-          <div class="card-body p-3">
-            <h3 class="h6 fw-bold mb-1">Té Verde</h3>
-
-            <p class="small text-secondary mb-1">
-              Hojas naturales · 50 g
-            </p>
-
-            <div class="d-flex justify-content-between align-items-center">
-              <span class="product-price">₡3.900</span>
-
-              <a href="views/shop/catalog.html" class="btn btn-primary btn-sm px-2"
-                aria-label="Ver producto en el catálogo">
-                <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
-              </a>
-            </div>
-          </div>
-
-        </div>
-      </div>
-
-      <!-- PRODUCTO 3 -->
-      <div class="col-6 col-md-3">
-        <div class="card h-100 border-0">
-
-          <img src="https://images.unsplash.com/photo-1517668808822-9ebb02f2a0e6?auto=format&fit=crop&w=600&q=85"
-            alt="Prensa francesa" class="product-image">
-
-          <div class="card-body p-3">
-            <h3 class="h6 fw-bold mb-1">Prensa Francesa</h3>
-
-            <p class="small text-secondary mb-1">
-              600 ml · Vidrio
-            </p>
-
-            <div class="d-flex justify-content-between align-items-center">
-              <span class="product-price">₡8.900</span>
-
-              <a href="views/shop/catalog.html" class="btn btn-primary btn-sm px-2"
-                aria-label="Ver producto en el catálogo">
-                <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
-              </a>
-            </div>
-          </div>
-
-        </div>
-      </div>
-
-      <!-- PRODUCTO 4 -->
-      <div class="col-6 col-md-3">
-        <div class="card h-100 border-0">
-
-          <img src="https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?auto=format&fit=crop&w=600&q=85"
-            alt="Taza artesanal" class="product-image">
-
-          <div class="card-body p-3">
-            <h3 class="h6 fw-bold mb-1">Taza Artesanal</h3>
-
-            <p class="small text-secondary mb-1">
-              Cerámica · 350 ml
-            </p>
-
-            <div class="d-flex justify-content-between align-items-center">
-              <span class="product-price">₡4.900</span>
-
-              <a href="views/shop/catalog.html" class="btn btn-primary btn-sm px-2"
-                aria-label="Ver producto en el catálogo">
-                <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
-              </a>
-            </div>
-          </div>
-
-        </div>
-      </div>
-
+      {% else %}
+      <p class="text-secondary">Pronto tendremos productos destacados.</p>
+      {% endfor %}
     </div>
   </section>
+
+  <script>
+    (function () {
+      const pista = document.getElementById("destPista");
+      if (!pista) return;
+      const paso = () => pista.clientWidth * 0.9;
+      document.getElementById("destPrev").addEventListener("click", () =>
+        pista.scrollBy({ left: -paso(), behavior: "smooth" }));
+      document.getElementById("destNext").addEventListener("click", () =>
+        pista.scrollBy({ left: paso(), behavior: "smooth" }));
+    })();
+  </script>
 
   <!-- BENEFICIOS -->
   <section class="py-3 ao-benefits">
