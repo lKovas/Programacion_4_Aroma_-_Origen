@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block titulo %}{{ producto.nombre }} | Aroma y Origen{% endblock %}
+{% block contenido %}
+<main class="container my-5">
+    <a href="{{ url_for('shop.catalogo') }}" class="btn btn-outline-secondary mb-4">← Volver al catálogo</a>
+    <section class="row g-5">
+        <div class="col-12 col-md-5">
+            <img src="{{ url_for('static', filename='img/' ~ producto.imagen) }}" class="img-fluid rounded"
+                alt="{{ producto.nombre }}">
+        </div>
+        <div class="col-12 col-md-7">
+            <p class="text-secondary mb-1">{{ categorias[producto.categoria] }}</p>
+            <h1>{{ producto.nombre }}</h1>
+            <p class="fs-3 fw-bold">{{ producto.precio|colones }}</p>
+            <p>{{ producto.descripcion }}</p>
+            <ul class="list-unstyled">
+                <li><strong>Origen:</strong> {{ producto.origen }}</li>
+                <li><strong>Presentación:</strong> {{ producto.presentacion }}</li>
+                <li><strong>Disponibilidad:</strong> {{ 'Disponible' if producto.disponible else 'Agotado' }}</li>
+            </ul>
+            {% if producto.disponible %}
+            <form method="post" action="{{ url_for('carrito.agregar', producto_id=producto.id) }}"
+                class="d-flex gap-2 align-items-center">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <label for="cantidad" class="visually-hidden">Cantidad</label>
+                <input type="number" id="cantidad" name="cantidad" value="1" min="1" max="20" class="form-control"
+                    style="width: 90px">
+                <button type="submit" class="btn btn-success">Agregar al carrito</button>
+            </form>
+            {% else %}
+            <button class="btn btn-secondary" disabled>Agotado</button>
+            {% endif %}
+        </div>
+    </section>
+</main>
+{% endblock %}

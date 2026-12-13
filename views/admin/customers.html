@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block titulo %}Clientes | Administración{% endblock %}
+{% block contenido %}
+<main class="container py-4">
+    <h1 class="h3 mb-3">Administración</h1>
+    {% include 'admin/_menu.html' %}
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr><th>#</th><th>Nombre</th><th>Correo</th><th>Teléfono</th>
+                    <th>Dirección</th><th>Rol</th><th>Pedidos</th><th>Gastado</th></tr>
+            </thead>
+            <tbody>
+                {% for c in clientes %}
+                <tr>
+                    <td>{{ c.id }}</td>
+                    <td>{{ c.nombre }}</td>
+                    <td>{{ c.correo }}</td>
+                    <td>{{ c.telefono or '—' }}</td>
+                    <td>{{ c.direccion or '—' }}</td>
+                    <td><span class="badge {{ 'bg-dark' if c.rol == 'admin' else 'bg-secondary' }}">{{ c.rol }}</span></td>
+                    <td>{{ c.pedidos }}</td>
+                    <td>{{ c.gastado | colones }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="8" class="text-center text-secondary py-4">Sin clientes.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</main>
+{% endblock %}

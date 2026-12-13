@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block titulo %}{{ 'Mi cuenta' if perfil else 'Inicio' }} | Aroma y Origen{% endblock %}
+{% block contenido %}
+<div id="contenido">
+    {% if perfil %}{% include 'account/perfil.html' %}{% else %}{% include 'main/body/body.html' %}{% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+{% if perfil %}<script src="assets/js/perfil.js"></script>{% endif %}
+{% endblock %}

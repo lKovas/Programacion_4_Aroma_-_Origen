@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% block titulo %}Carrito | Aroma y Origen{% endblock %}
+{% block contenido %}
+<main class="ao-carrito">
+    <section class="ao-carrito-banner">
+        <div class="container">
+            <h1>Tu carrito</h1>
+            <p>Tu próxima pausa está casi lista.</p>
+        </div>
+    </section>
+
+    <div class="container ao-carrito-contenido">
+        <div class="ao-carrito-distribucion">
+
+            <section aria-label="Productos del carrito">
+                <div class="ao-carrito-tabla">
+                    <div class="ao-carrito-cabecera" aria-hidden="true">
+                        <span>Producto</span>
+                        <span>Precio</span>
+                        <span>Cantidad</span>
+                        <span>Subtotal</span>
+                    </div>
+
+                    <div id="carritoProductos">
+                        {% for l in lineas %}
+                        <article class="ao-carrito-fila">
+                            <div class="ao-carrito-producto">
+                                <img class="ao-carrito-imagen"
+                                     src="{{ url_for('static', filename='img/' ~ l.producto.imagen) }}"
+                                     alt="{{ l.producto.nombre }}">
+                                <div>
+                                    <h3>{{ l.producto.nombre }}</h3>
+                                    <p class="ao-carrito-presentacion">{{ l.producto.presentacion }}</p>
+                                    <form method="post" action="{{ url_for('carrito.quitar', producto_id=l.producto.id) }}">
+                                        <input type="hidden" name="csrf_token">
+                                        <button type="submit" class="ao-carrito-eliminar">
+                                            <i class="fa-regular fa-trash-can" aria-hidden="true"></i>
+                                            Eliminar
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+
+                            <span class="ao-carrito-precio">{{ l.producto.precio | colones }}</span>
+
+                            <form method="post" class="ao-carrito-control"
+                                  action="{{ url_for('carrito.actualizar', producto_id=l.producto.id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" name="cantidad" value="{{ l.cantidad - 1 }}"
+                                        aria-label="Reducir cantidad" {% if l.cantidad <= 1 %}disabled{% endif %}>−</button>
+                                <output aria-label="Cantidad de {{ l.producto.nombre }}">{{ l.cantidad }}</output>
+                                <button type="submit" name="cantidad" value="{{ l.cantidad + 1 }}"
+                                        aria-label="Aumentar cantidad" {% if l.cantidad >= 20 %}disabled{% endif %}>+</button>
+                            </form>
+
+                            <span class="ao-carrito-subtotal">{{ l.subtotal | colones }}</span>
+                        </article>
+                        {% else %}
+                        <div class="ao-carrito-vacio">
+                            <h3>Tu carrito está vacío</h3>
+                            <p>Explora el catálogo y elige tu próxima pausa.</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <a href="{{ url_for('inicio') }}" class="ao-carrito-volver">
+                    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                    Seguir comprando
+                </a>
+            </section>
+
+            <aside class="ao-carrito-resumen" aria-labelledby="tituloResumen">
+                <h2 id="tituloResumen">Resumen del pedido</h2>
+
+                <div class="ao-carrito-linea">
+                    <span>Productos (<span id="carritoCantidad">{{ carrito_cantidad }}</span>)</span>
+                    <span id="carritoSubtotal">{{ total | colones }}</span>
+                </div>
+
+                <div class="ao-carrito-total">
+                    <span>Total</span>
+                    <strong id="carritoTotal">{{ total | colones }}</strong>
+                </div>
+
+                <form method="get" action="{{ url_for('carrito.pago') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" id="carritoFinalizar" class="ao-carrito-finalizar"
+                            {% if not lineas %}disabled{% endif %}>
+                        Finalizar compra
+                        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                    </button>
+                </form>
+
+                <p class="ao-carrito-nota">Compra simulada para fines académicos.</p>
+            </aside>
+
+        </div>
+
+        <p id="carritoMensaje" class="ao-carrito-mensaje" role="status" aria-live="polite">
+            {% for mensaje in get_flashed_messages() %}{{ mensaje }} {% endfor %}
+        </p>
+    </div>
+</main>
+{% endblock %}

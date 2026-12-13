@@ -1,0 +1,9 @@
+<nav class="nav nav-pills mb-4">
+    <a class="nav-link {% if request.endpoint == 'admin.pedidos' %}active{% endif %}" href="{{ url_for('admin.pedidos') }}">Pedidos</a>
+    <a class="nav-link {% if request.endpoint == 'admin.clientes' %}active{% endif %}" href="{{ url_for('admin.clientes') }}">Clientes</a>
+    <a class="nav-link {% if request.endpoint == 'admin.productos' %}active{% endif %}" href="{{ url_for('admin.productos') }}">Productos</a>
+    <a class="nav-link ms-auto" href="{{ url_for('auth.account') }}">Mi cuenta</a>
+</nav>
+{% for categoria, mensaje in get_flashed_messages(with_categories=true) %}
+<div class="alert alert-success" role="status">{{ mensaje }}</div>
+{% endfor %}

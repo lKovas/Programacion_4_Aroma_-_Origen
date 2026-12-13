@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block titulo %}Productos | Administración{% endblock %}
+{% block contenido %}
+<main class="container py-4">
+    <h1 class="h3 mb-3">Administración</h1>
+    {% include 'admin/_menu.html' %}
+
+    <a href="{{ url_for('admin.producto_nuevo') }}" class="btn btn-primary mb-3">+ Nuevo producto</a>
+
+    <div class="table-responsive">
+        <table class="table ao-admin-productos">
+            <thead>
+                <tr><th></th><th>Nombre</th><th>Categoría</th><th>Precio</th>
+                    <th>Disponible</th><th>Acciones</th></tr>
+            </thead>
+            <tbody>
+                {% for p in productos %}
+                <tr>
+                    <td><img src="{{ url_for('static', filename='img/' ~ p.imagen) }}" alt="" width="48" height="48" style="object-fit:cover"></td>
+                    <td>{{ p.nombre }}<br><small class="text-secondary">{{ p.presentacion or '' }}</small></td>
+                    <td>{{ categorias[p.categoria] }}</td>
+                    <td>{{ p.precio | colones }}</td>
+                    <td>
+                        <form method="post" action="{{ url_for('admin.producto_disponible', producto_id=p.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button class="btn btn-sm {{ 'btn-success' if p.disponible else 'btn-outline-secondary' }}">
+                                {{ 'Sí' if p.disponible else 'No' }}
+                            </button>
+                        </form>
+                    </td>
+                    <td class="d-flex gap-2">
+                        <a href="{{ url_for('admin.producto_editar', producto_id=p.id) }}" class="btn btn-sm btn-outline-primary">Editar</a>
+                        <form method="post" action="{{ url_for('admin.producto_eliminar', producto_id=p.id) }}"
+                              onsubmit="return confirm('¿Eliminar este producto?')">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button class="btn btn-sm btn-outline-danger">Eliminar</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center text-secondary py-4">No hay productos.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</main>
+{% endblock %}

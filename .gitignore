@@ -1,0 +1,26 @@
+# Entornos virtuales
+.venv/
+venv/
+env/
+.env/
+
+# Archivos temporales de Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Bases de datos locales y archivos auxiliares de SQLite
+*.sqlite
+*.sqlite3
+*.db
+*.sqlite-*
+*.sqlite3-*
+*.db-*
+
+# Configuración local y secretos
+.env
+.env.*
+!.env.example
+.flaskenv
+instance/
+config.local.py
