@@ -325,55 +325,61 @@
           </div>
         </div>
 
-        <!-- FORMULARIO -->
-        <div class="col-lg-7">
-          <div class="h-100 rounded-4 shadow-sm p-4 ao-contact-form">
-            <form>
+        
 
-              <div class="row g-3">
+<!-- FORMULARIO -->
+<div class="col-lg-7">
+  <div class="h-100 rounded-4 shadow-sm p-4 ao-contact-form">
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+  {% for categoria, mensaje in mensajes %}
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+      {{ mensaje }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+  {% endfor %}
+{% endwith %}
+    <form method="POST" action="/contacto">
 
-                <div class="col-md-6">
-                  <label class="form-label fw-semibold">
-                    Nombre
-                  </label>
-                  <input type="text" class="form-control" placeholder="Tu nombre completo">
-                </div>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-                <div class="col-md-6">
-                  <label class="form-label fw-semibold">
-                    Correo
-                  </label>
-                  <input type="email" class="form-control" placeholder="tu@correo.com">
-                </div>
+      <div class="row g-3">
 
-              </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Nombre</label>
+          <input type="text" name="nombre" class="form-control"
+            placeholder="Tu nombre completo" required maxlength="100">
+        </div>
 
-              <div class="mt-3">
-                <label class="form-label fw-semibold">
-                  Asunto
-                </label>
-                <input type="text" class="form-control" placeholder="¿En qué podemos ayudarte?">
-              </div>
-
-              <div class="mt-3">
-                <label class="form-label fw-semibold">
-                  Mensaje
-                </label>
-                <textarea class="form-control" rows="4" placeholder="Escribí tu mensaje aquí..."></textarea>
-              </div>
-
-              <div class="mt-3">
-                <button type="button" class="btn w-100 py-2 text-white fw-semibold ao-contact-submit">
-                  Enviar mensaje
-                </button>
-              </div>
-
-            </form>
-          </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Correo</label>
+          <input type="email" name="correo" class="form-control"
+            placeholder="tu@correo.com" required maxlength="150">
         </div>
 
       </div>
-    </div>
-  </section>
 
-</main>
+      <div class="mt-3">
+        <label class="form-label fw-semibold">Asunto</label>
+        <input type="text" name="asunto" class="form-control"
+          placeholder="¿En qué podemos ayudarte?" required maxlength="150">
+      </div>
+
+      <div class="mt-3">
+        <label class="form-label fw-semibold">Mensaje</label>
+        <textarea name="mensaje" class="form-control" rows="4"
+          placeholder="Escribí tu mensaje aquí..." required maxlength="3000"></textarea>
+      </div>
+
+      <div class="mt-3">
+        <button type="submit" class="btn w-100 py-2 text-white fw-semibold ao-contact-submit">
+          Enviar mensaje
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+      </div>
+    </div>
+  </section>    

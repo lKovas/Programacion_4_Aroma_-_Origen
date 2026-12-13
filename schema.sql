@@ -39,3 +39,11 @@ CREATE TABLE IF NOT EXISTS pedido_items (
     precio INTEGER NOT NULL,
     cantidad INTEGER NOT NULL CHECK (cantidad > 0)
 );
+CREATE TABLE IF NOT EXISTS mensajes_contacto (
+    id INTEGER PRIMARY KEY,
+    nombre TEXT NOT NULL,
+    correo TEXT NOT NULL,
+    asunto TEXT NOT NULL,
+    mensaje TEXT NOT NULL,
+    fecha TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+);
