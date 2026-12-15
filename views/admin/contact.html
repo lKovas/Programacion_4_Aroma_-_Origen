@@ -1,0 +1,58 @@
+
+{% extends "base.html" %}
+
+{% block contenido %}
+<div class="container py-5">
+
+    <h2 class="mb-4">Mensajes de contacto</h2>
+
+    {% if mensajes %}
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover">
+
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Correo</th>
+                        <th>Asunto</th>
+                        <th>Mensaje</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for mensaje in mensajes %}
+                    <tr>
+                        <td>{{ mensaje.nombre }}</td>
+                        <td>{{ mensaje.correo }}</td>
+                        <td>{{ mensaje.asunto }}</td>
+                        <td>{{ mensaje.mensaje }}</td>
+
+                        <td>
+                            <form method="POST"
+                                  action="{{ url_for('admin.mensaje_eliminar', mensaje_id=mensaje.id) }}"
+                                  onsubmit="return confirm('¿Estás segura de que deseas eliminar este mensaje?');">
+
+                                <input type="hidden"
+                                       name="csrf_token"
+                                       value="{{ session.get('csrf_token', '') }}">
+
+                                <button type="submit" class="btn btn-danger btn-sm">
+                                    <i class="fas fa-trash"></i> Borrar
+                                </button>
+
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+    {% else %}
+        <p class="text-muted">Todavía no hay mensajes de contacto.</p>
+    {% endif %}
+
+</div>
+{% endblock %}

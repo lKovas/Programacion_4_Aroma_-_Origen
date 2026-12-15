@@ -170,3 +170,28 @@ def producto_eliminar(producto_id):
     db.commit()
     flash("Producto eliminado.", "success")
     return redirect(url_for("admin.productos"))
+
+    # ---------- Mensajes de contacto ----------
+@bp.get("/contacto")
+@admin_required
+def contacto():
+    filas = get_db().execute(
+        "SELECT * FROM mensajes_contacto ORDER BY id DESC"
+    ).fetchall()
+
+    return render_template(
+        "admin/contact.html",
+        mensajes=filas
+    )
+
+@bp.post("/contacto/<int:mensaje_id>/eliminar")
+@admin_required
+def mensaje_eliminar(mensaje_id):
+    db = get_db()
+    db.execute(
+        "DELETE FROM mensajes_contacto WHERE id = ?",
+        (mensaje_id,)
+    )
+    db.commit()
+    flash("Mensaje eliminado correctamente.", "success")
+    return redirect(url_for("admin.contacto"))
